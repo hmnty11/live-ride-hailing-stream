@@ -1,0 +1,51 @@
+[project]
+name = "live-ride-hailing-stream"
+version = "0.1.0"
+description = "Real-time ride-hailing event streaming pipeline with Apache Kafka, PostgreSQL, and Parquet."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "confluent-kafka>=2.16.2",
+    "psycopg[binary]>=3.3.10",
+    "pyarrow>=27.0.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "tzdata>=2026.6",
+]
+
+[project.scripts]
+ride-producer = "live_ride_hailing_stream.producer.ride_producer:main"
+ride-writer = "live_ride_hailing_stream.consumers.writer_consumer:main"
+ride-analytics = "live_ride_hailing_stream.consumers.analytics_consumer:main"
+ride-metrics = "live_ride_hailing_stream.observability.metrics:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[build-system]
+# Pertahankan batas versi uv_build bawaan jika hasil uv init lokal berbeda
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--import-mode=importlib"]
+strict = true
+markers = [
+    "integration: tests that require local Docker services (Kafka and PostgreSQL)",
+]
