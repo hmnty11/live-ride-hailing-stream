@@ -6,14 +6,15 @@ from live_ride_hailing_stream.config import Settings, get_settings
 
 @pytest.fixture(autouse=True)
 def mock_env(monkeypatch):
-    monkeypatch.setenv("KAFKA_BOOTSTRAP_SERVERS", "127.123.12")
+    monkeypatch.setenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092")
     monkeypatch.setenv("KAFKA_TOPIC", "hailing1")
     monkeypatch.setenv("KAFKA_DLQ_TOPIC", "hailing_dlq")
-    monkeypatch.setenv("POSTGRES_HOST", "127.0.0.1:9092")
-    monkeypatch.setenv("POSTGRES_HOST_PORT", "1239")
+    monkeypatch.setenv("POSTGRES_HOST", "127.0.0.1")
+    monkeypatch.setenv("POSTGRES_HOST_PORT", "5433")
     monkeypatch.setenv("POSTGRES_DB", "hailing")
     monkeypatch.setenv("POSTGRES_PASSWORD", "Testing1234445")
     monkeypatch.setenv("POSTGRES_USER", "hmnty")
+    monkeypatch.delenv("LOG_LEVEL", raising=False)
 
 
 @pytest.fixture
@@ -35,6 +36,7 @@ def test_credentials_not_in_log():
     assert "Testing1234445" not in str(settings)
     assert "Testing1234445" not in repr(settings)
     assert "Testing1234445" not in str(settings.POSTGRES_PASSWORD)
+    assert "**********" in str(settings.POSTGRES_PASSWORD)
 
 
 def test_postgres_password_missing_in_env(mock_missing_env_postgres_password):
@@ -47,14 +49,16 @@ def test_postgres_password_missing_in_env(mock_missing_env_postgres_password):
     )
 
 
-def test_credentials_types_and_credentials_valid(monkeypatch):
+def test_credentials_types_and_credentials_valid(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv("LOG_LEVEL", " ")
-    settings = get_settings()
+    settings = Settings(_env_file=None)
     assert isinstance(settings.POSTGRES_HOST_PORT, int)
     assert isinstance(settings.POSTGRES_PASSWORD, SecretStr)
 
     assert settings.LOG_LEVEL == "INFO"
-    assert isinstance(settings.LOG_LEVEL, str)
+    assert settings.POSTGRES_HOST_PORT == 5433
 
 
 @pytest.mark.parametrize("raw_level", ["", " ", "   "])
@@ -67,7 +71,7 @@ def test_log_level_blank_env_defaults_to_info(
 
 
 def test_log_level_none_defaults_to_info() -> None:
-    settings = Settings(LOG_LEVEL=None)  # type: ignore[arg-type]
+    settings = Settings(_env_file=None, LOG_LEVEL=None)  # type: ignore[arg-type]
     assert settings.LOG_LEVEL == "INFO"
 
 
@@ -86,4 +90,34 @@ def test_log_level_invalid_value_raises(
     with pytest.raises(ValidationError) as exc_info:
         get_settings()
 
-    assert any(err["loc"] == ("LOG_LEVEL",) for err in exc_info.value.errors())
+    assert any(
+        err["loc"] == ("LOG_LEVEL",) and err["type"] == "literal_error"
+        for err in exc_info.value.errors()
+    )
+
+
+def test_ignore_docker_variable(monkeypatch):
+    monkeypatch.setenv("KAFKA_CLUSTER_ID", "12627381318298")
+    monkeypatch.setenv("KAFKA_HOST_PORT", "9092")
+    settings = Settings(_env_file=None)
+
+    assert not hasattr(settings, "KAFKA_CLUSTER_ID")
+    assert not hasattr(settings, "KAFKA_HOST_PORT")
+    assert "KAFKA_CLUSTER_ID" not in settings.model_dump()
+    assert "KAFKA_HOST_PORT" not in settings.model_dump()
+    assert settings.model_extra is None
+
+
+@pytest.mark.parametrize(
+    "port,expected",
+    [("0", "greater_than_equal"), ("65536", "less_than_equal"), ("abc", "int_parsing")],
+)
+def test_not_valid_port(port, expected, monkeypatch):
+    monkeypatch.setenv("POSTGRES_HOST_PORT", port)
+    with pytest.raises(ValidationError) as exc_info:
+        Settings(_env_file=None)
+
+    assert any(
+        err["loc"] == ("POSTGRES_HOST_PORT",) and err["type"] == expected
+        for err in exc_info.value.errors()
+    )
