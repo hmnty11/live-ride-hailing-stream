@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,6 +30,31 @@ class Settings(BaseSettings):
     LOG_LEVEL: Literal["INFO", "DEBUG", "WARNING", "ERROR", "CRITICAL"] = Field(
         default="INFO"
     )
+
+    @field_validator("LOG_LEVEL", mode="before")
+    @classmethod
+    def default_empty_log_level(cls, value: object) -> object:
+        """Normalize empty or missing log levels to the default ``INFO``.
+
+        Parameters
+        ----------
+        value : object
+            Raw ``LOG_LEVEL`` value from environment variables or kwargs.
+
+        Returns
+        -------
+        object
+            ``"INFO"`` when ``value`` is ``None`` or blank, uppercased string
+            when non-empty string, or the original value otherwise.
+        """
+        if value is None:
+            return "INFO"
+        if isinstance(value, str):
+            cleaned = value.strip()
+            if not cleaned:
+                return "INFO"
+            return cleaned.upper()
+        return value
 
 
 @lru_cache
