@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 450" width="1160" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">Live ride-hailing stream</title>
+  <desc id="desc">Architecture diagram for Live ride-hailing stream. ride-producer publishes to Kafka topic ride-events. writer-group writes valid events to PostgreSQL 18 and routes invalid payloads to ride-events-dlq. analytics-group computes 1-minute event-time windows and writes batches to Apache Parquet. ride-metrics reads offsets and lag from Kafka.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #0D1117; }
+      .frame { fill: none; stroke: #21262D; stroke-width: 1; }
+      .card { fill: #161B22; stroke: #30363D; stroke-width: 1.25; }
+      .card-broker { fill: #161B22; stroke: #388BFD; stroke-width: 1.5; }
+      .card-dlq { fill: #1C1416; stroke: #F85149; stroke-width: 1.25; }
+      .title { fill: #F0F6FC; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 18px; font-weight: 600; }
+      .subtitle { fill: #8B949E; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; }
+      .col-label { fill: #8B949E; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; }
+      .card-title { fill: #F0F6FC; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 600; }
+      .card-title-dlq { fill: #FFA198; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 600; }
+      .mono { fill: #C9D1D9; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; }
+      .body { fill: #8B949E; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; }
+      .pill { fill: #0D1117; stroke: #30363D; stroke-width: 1; }
+      .pill-text { fill: #C9D1D9; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 10px; font-weight: 600; text-anchor: middle; }
+      .edge-label { fill: #8B949E; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 10px; text-anchor: middle; }
+      .edge-label-dlq { fill: #F85149; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 10px; text-anchor: middle; }
+      .edge-label-muted { fill: #6E7681; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 10px; text-anchor: start; }
+      .legend-text { fill: #8B949E; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; }
+    </style>
+
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8B949E" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#F85149" />
+    </marker>
+    <marker id="arrow-dim" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6E7681" />
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1160" height="450" rx="10" />
+  <rect class="frame" x="0.5" y="0.5" width="1159" height="449" rx="10" />
+
+  <text class="title" x="36" y="34">Live ride-hailing stream</text>
+  <text class="subtitle" x="36" y="53">Apache Kafka 4.4.0 in KRaft mode, PostgreSQL 18, and Apache Parquet</text>
+
+  <text class="col-label" x="36" y="80">Ingestion</text>
+  <text class="col-label" x="276" y="80">Broker</text>
+  <text class="col-label" x="536" y="80">Consumer groups</text>
+  <text class="col-label" x="856" y="80">Storage and dead letter</text>
+
+  <path d="M 236 202 L 273 202" fill="none" stroke="#8B949E" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+  <path d="M 492 174 C 514 174, 514 160, 533 160" fill="none" stroke="#8B949E" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+  <path d="M 492 232 C 514 232, 514 310, 533 310" fill="none" stroke="#8B949E" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+  <path d="M 804 138 L 853 138" fill="none" stroke="#8B949E" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+  <path d="M 804 194 C 829 194, 829 245, 853 245" fill="none" stroke="#F85149" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-red)" />
+  <path d="M 804 328 L 853 328" fill="none" stroke="#8B949E" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+  <path d="M 384 312 L 384 275" fill="none" stroke="#6E7681" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-dim)" />
+
+  <text class="edge-label" x="829" y="130">valid</text>
+  <text class="edge-label-dlq" x="829" y="206">invalid</text>
+  <text class="edge-label" x="829" y="320">batch</text>
+  <text class="edge-label-muted" x="394" y="297">read offsets</text>
+
+  <g>
+    <rect class="card" x="36" y="144" width="200" height="116" rx="8" />
+    <text class="card-title" x="52" y="168">ride-producer</text>
+    <text class="mono" x="52" y="190">key = order_id</text>
+    <text class="mono" x="52" y="208">enable.idempotence</text>
+    <text class="body" x="52" y="227">normal, duplicate,</text>
+    <text class="body" x="52" y="243">out-of-order, poison-pill</text>
+  </g>
+
+  <g>
+    <rect class="card-broker" x="276" y="132" width="216" height="140" rx="8" />
+    <text class="card-title" x="292" y="156">ride-events</text>
+    <text class="body" x="292" y="176">3 partitions, 1 replica</text>
+    <rect class="pill" x="292" y="190" width="52" height="24" rx="5" />
+    <text class="pill-text" x="318" y="206">P0</text>
+    <rect class="pill" x="358" y="190" width="52" height="24" rx="5" />
+    <text class="pill-text" x="384" y="206">P1</text>
+    <rect class="pill" x="424" y="190" width="52" height="24" rx="5" />
+    <text class="pill-text" x="450" y="206">P2</text>
+    <text class="body" x="292" y="236">Append-only log and offsets</text>
+    <text class="body" x="292" y="253">Separate group offsets</text>
+  </g>
+
+  <g>
+    <rect class="card" x="536" y="98" width="268" height="124" rx="8" />
+    <text class="card-title" x="552" y="122">writer-group</text>
+    <text class="body" x="552" y="142">ride-writer, 1 to 3 workers</text>
+    <text class="body" x="552" y="160">Validates events and guards state</text>
+    <text class="mono" x="552" y="179">enable.auto.commit = False</text>
+    <text class="body" x="552" y="198">Manual commit after PostgreSQL commit</text>
+  </g>
+
+  <g>
+    <rect class="card" x="536" y="248" width="268" height="124" rx="8" />
+    <text class="card-title" x="552" y="272">analytics-group</text>
+    <text class="body" x="552" y="292">ride-analytics, 1 worker on P0, P1, P2</text>
+    <text class="body" x="552" y="310">1-minute event-time tumbling window</text>
+    <text class="body" x="552" y="328">20-second late-data tolerance</text>
+    <text class="body" x="552" y="346">Manual commit after Parquet flush</text>
+  </g>
+
+  <g>
+    <rect class="card" x="856" y="94" width="268" height="104" rx="8" />
+    <text class="card-title" x="872" y="118">PostgreSQL 18</text>
+    <text class="mono" x="872" y="140">order_events, unique event_id</text>
+    <text class="mono" x="872" y="158">orders_current_state, guarded update</text>
+    <text class="mono" x="872" y="176">order_status_conflicts</text>
+  </g>
+
+  <g>
+    <rect class="card-dlq" x="856" y="212" width="268" height="66" rx="8" />
+    <text class="card-title-dlq" x="872" y="238">ride-events-dlq</text>
+    <text class="body" x="872" y="259">1 partition for invalid events and errors</text>
+  </g>
+
+  <g>
+    <rect class="card" x="856" y="292" width="268" height="80" rx="8" />
+    <text class="card-title" x="872" y="318">Apache Parquet</text>
+    <text class="mono" x="872" y="339">data/parquet/ via pyarrow and tzdata</text>
+    <text class="body" x="872" y="357">Snappy or Zstd compression</text>
+  </g>
+
+  <g>
+    <rect class="card" x="276" y="312" width="216" height="84" rx="8" />
+    <text class="card-title" x="292" y="336">ride-metrics</text>
+    <text class="body" x="292" y="357">Freshness and events per minute</text>
+    <text class="body" x="292" y="375">Consumer lag per group.id</text>
+  </g>
+
+  <line x1="36" y1="416" x2="1124" y2="416" stroke="#21262D" stroke-width="1" />
+
+  <line x1="36" y1="432" x2="66" y2="432" stroke="#8B949E" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+  <text class="legend-text" x="76" y="436">Data flow</text>
+
+  <line x1="168" y1="432" x2="198" y2="432" stroke="#F85149" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-red)" />
+  <text class="legend-text" x="208" y="436">Dead-letter route</text>
+
+  <line x1="340" y1="432" x2="370" y2="432" stroke="#6E7681" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-dim)" />
+  <text class="legend-text" x="380" y="436">Read-only offset inspection</text>
+</svg>
