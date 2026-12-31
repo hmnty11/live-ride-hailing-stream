@@ -4,17 +4,17 @@ from datetime import UTC, datetime
 
 
 class JsonFormatter(logging.Formatter):
-    STANDARD_ATTRIBUTE = frozenset(logging.makeLogRecord({}).__dict__) | {
+    _STANDARD_ATTRIBUTE = frozenset(logging.makeLogRecord({}).__dict__) | {
         "message",
         "asctime",
     }
 
     # core field
-    PROTECTED_FIELD = frozenset(
+    _PROTECTED_FIELD = frozenset(
         {"timestamp", "level", "logger", "message", "exception", "stack_info"}
     )
 
-    BLOCKED_KEYS = PROTECTED_FIELD | STANDARD_ATTRIBUTE
+    _BLOCKED_KEYS = _PROTECTED_FIELD | _STANDARD_ATTRIBUTE
 
     def format(self, record: logging.LogRecord) -> str:
         field = {
@@ -32,7 +32,7 @@ class JsonFormatter(logging.Formatter):
 
         # loop record.__dict__
         for key, value in record.__dict__.items():
-            if key in self.BLOCKED_KEYS:
+            if key in self._BLOCKED_KEYS:
                 continue
             field[key] = value
 
